@@ -1,6 +1,8 @@
 import argparse
 import pandas as pd
 
+from src.nsl_kdd.preprocessing import build_preprocessor
+
 parser = argparse.ArgumentParser()
 
 parser.add_argument("--train",default="/Users/taylandnz/Desktop/TurkiyeYapayZekaAkademisi/Machine Learning/data/postprocess/prepared_train.csv")
@@ -28,3 +30,11 @@ print(X_train.shape)
 print(y_train.shape)
 print(X_test.shape)
 print(y_test.shape)
+
+preprocessor = build_preprocessor(X_train)
+
+X_train_transformed = preprocessor.fit_transform(X_train)
+X_test_transformed = preprocessor.transform(X_test)
+
+print("Transformed train:", X_train_transformed.shape)
+print("Transformed test:", X_test_transformed.shape)
