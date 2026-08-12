@@ -1,9 +1,10 @@
 import argparse
+import pandas as pd
 
 parser = argparse.ArgumentParser()
 
-parser.add_argument("--train")
-parser.add_argument("--test")
+parser.add_argument("--train",default="/Users/taylandnz/Desktop/TurkiyeYapayZekaAkademisi/Machine Learning/data/postprocess/prepared_train.csv")
+parser.add_argument("--test", default="/Users/taylandnz/Desktop/TurkiyeYapayZekaAkademisi/Machine Learning/data/postprocess/prepared_test.csv")
 parser.add_argument("--metrics-output")
 parser.add_argument("--figures-dir")
 
@@ -13,3 +14,17 @@ print(f"{args.train}")
 print(f"{args.test}")
 print(f"{args.metrics_output}")
 print(f"{args.figures_dir}")
+
+test_df = pd.read_csv(args.test)
+train_df = pd.read_csv(args.train)
+
+X_train = train_df.drop(columns=["label", "target"])
+y_train = train_df["target"]
+
+X_test = test_df.drop(columns=["label", "target"])
+y_test = test_df["target"]
+
+print(X_train.shape)
+print(y_train.shape)
+print(X_test.shape)
+print(y_test.shape)
