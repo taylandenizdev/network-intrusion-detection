@@ -2,6 +2,7 @@ import argparse
 import pandas as pd
 
 from src.nsl_kdd.preprocessing import build_preprocessor
+from src.nsl_kdd.models import build_model_pipelines
 
 parser = argparse.ArgumentParser()
 
@@ -32,9 +33,6 @@ print(X_test.shape)
 print(y_test.shape)
 
 preprocessor = build_preprocessor(X_train)
+model_pipelines = build_model_pipelines(preprocessor)
 
-X_train_transformed = preprocessor.fit_transform(X_train)
-X_test_transformed = preprocessor.transform(X_test)
-
-print("Transformed train:", X_train_transformed.shape)
-print("Transformed test:", X_test_transformed.shape)
+print(model_pipelines.keys())
