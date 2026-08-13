@@ -54,11 +54,22 @@ for name, pipeline in model_pipelines.items():
     print(f"{name} first predictions:")
     print(predictions[name][:5])
 
+metrics_row = []
+
 for name, y_pred in predictions.items():
     acc = accuracy_score(y_test, y_pred)
     precision = precision_score(y_test, y_pred, pos_label="Attack", zero_division=0)
     recall = recall_score(y_test, y_pred, pos_label="Attack", zero_division=0)
     f1 = f1_score(y_test, y_pred, pos_label="Attack", zero_division=0)
+
+    metrics_row.append({
+        "model": name,
+        "accuracy": acc,
+        "precision_attack": precision,
+        "recall_attack": recall,
+        "f1_attack": f1,
+    })
+    
     confusion_display = ConfusionMatrixDisplay.from_predictions(
         y_test,
         y_pred,
@@ -86,3 +97,10 @@ for name, y_pred in predictions.items():
     print(f"Precision: {precision:.4f}")
     print(f"Recall: {recall:.4f}")
     print(f"F1-score: {f1:.4f}")
+
+metrics_output = Path(args.metrics_output)
+metrics_output.parent.mkdir(parents=True, exist_ok=True)
+
+pd.DataFrame(metrics_row).to_csv(metrics_output, index=False)
+
+print(f"Metrics saved to: {metrics_output}")
