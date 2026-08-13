@@ -1,9 +1,10 @@
+import argparse
+from pathlib import Path
+
 import pandas as pd
 
 
-
-test_text_file_path = "/Users/taylandnz/Desktop/TurkiyeYapayZekaAkademisi/Machine Learning/data/raw/KDDTest+.txt"
-train_text_file_path = "/Users/taylandnz/Desktop/TurkiyeYapayZekaAkademisi/Machine Learning/data/raw/KDDTrain+.txt"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 columns = [
     "duration", "protocol_type", "service", "flag", "src_bytes", "dst_bytes",
@@ -20,24 +21,53 @@ columns = [
     "label", "difficulty_level",
 ]
 
-train_df = pd.read_csv(
-    train_text_file_path,
-    sep="\t",
-    header=None,
-    names=columns,
-)
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--train-input",
+        default=PROJECT_ROOT / "data" / "raw" / "KDDTrain+.txt",
+        type=Path,
+    )
+    parser.add_argument(
+        "--test-input",
+        default=PROJECT_ROOT / "data" / "raw" / "KDDTest+.txt",
+        type=Path,
+    )
+    parser.add_argument(
+        "--output-dir",
+        default=PROJECT_ROOT / "data" / "processed",
+        type=Path,
+    )
+    return parser.parse_args()
 
-test_df = pd.read_csv(
-    test_text_file_path,
-    sep="\t",
-    header=None,
-    names=columns,
-)
 
-train_df.to_csv("/Users/taylandnz/Desktop/TurkiyeYapayZekaAkademisi/Machine Learning/data/processed/train.csv", index=False)
-test_df.to_csv("/Users/taylandnz/Desktop/TurkiyeYapayZekaAkademisi/Machine Learning/data/processed/test.csv", index=False)
+def convert_file(input_path: Path, output_path: Path) -> pd.DataFrame:
+    dataframe = pd.read_csv(
+        input_path,
+        sep="\t",
+        header=None,
+        names=columns,
+    )
+    dataframe.to_csv(output_path, index=False)
+    return dataframe
 
-print(train_df.shape)
-print(test_df.shape)
 
-test_df.info()
+def main() -> None:
+    args = parse_args()
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+
+    train_df = convert_file(
+        args.train_input,
+        args.output_dir / "train.csv",
+    )
+    test_df = convert_file(
+        args.test_input,
+        args.output_dir / "test.csv",
+    )
+
+    print(f"Train shape: {train_df.shape}")
+    print(f"Test shape: {test_df.shape}")
+
+
+if __name__ == "__main__":
+    main()

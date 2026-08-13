@@ -4,9 +4,23 @@ from pathlib import Path
 
 parser = argparse.ArgumentParser()
 
-parser.add_argument("--train", default="/Users/taylandnz/Desktop/TurkiyeYapayZekaAkademisi/Machine Learning/data/processed/train.csv")
-parser.add_argument("--test", default="/Users/taylandnz/Desktop/TurkiyeYapayZekaAkademisi/Machine Learning/data/processed/test.csv")
-parser.add_argument("--output", default="/Users/taylandnz/Desktop/TurkiyeYapayZekaAkademisi/Machine Learning/data/postprocess/eda_summary.md")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+parser.add_argument(
+    "--train",
+    default=PROJECT_ROOT / "data" / "processed" / "train.csv",
+    type=Path,
+)
+parser.add_argument(
+    "--test",
+    default=PROJECT_ROOT / "data" / "processed" / "test.csv",
+    type=Path,
+)
+parser.add_argument(
+    "--output",
+    default=PROJECT_ROOT / "data" / "postprocess" / "eda_summary.md",
+    type=Path,
+)
 
 args = parser.parse_args()
 

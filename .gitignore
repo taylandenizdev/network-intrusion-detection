@@ -6,4 +6,6 @@ __pycache__/
 .DS_Store
 artifacts/
 data/raw/*.txt
+data/processed/*.csv
+data/postprocess/*.csv
 docs/superpowers/

@@ -1,19 +1,44 @@
 import argparse
-import pandas as pd
-import matplotlib.pyplot as plt
 from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
 
 from src.nsl_kdd.preprocessing import build_preprocessor
 from src.nsl_kdd.models import build_model_pipelines
 
-from sklearn.metrics import accuracy_score, precision_score, f1_score, recall_score, confusion_matrix, ConfusionMatrixDisplay
+from sklearn.metrics import (
+    ConfusionMatrixDisplay,
+    accuracy_score,
+    f1_score,
+    precision_score,
+    recall_score,
+)
 
 parser = argparse.ArgumentParser()
 
-parser.add_argument("--train",default="/Users/taylandnz/Desktop/TurkiyeYapayZekaAkademisi/Machine Learning/data/postprocess/prepared_train.csv")
-parser.add_argument("--test", default="/Users/taylandnz/Desktop/TurkiyeYapayZekaAkademisi/Machine Learning/data/postprocess/prepared_test.csv")
-parser.add_argument("--metrics-output")
-parser.add_argument("--figures-dir")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+parser.add_argument(
+    "--train",
+    default=PROJECT_ROOT / "data" / "postprocess" / "prepared_train.csv",
+    type=Path,
+)
+parser.add_argument(
+    "--test",
+    default=PROJECT_ROOT / "data" / "postprocess" / "prepared_test.csv",
+    type=Path,
+)
+parser.add_argument(
+    "--metrics-output",
+    default=PROJECT_ROOT / "reports" / "metrics.csv",
+    type=Path,
+)
+parser.add_argument(
+    "--figures-dir",
+    default=PROJECT_ROOT / "reports" / "figures",
+    type=Path,
+)
 
 args = parser.parse_args()
 
@@ -54,7 +79,7 @@ for name, pipeline in model_pipelines.items():
     print(f"{name} first predictions:")
     print(predictions[name][:5])
 
-metrics_row = []
+metrics_rows = []
 
 for name, y_pred in predictions.items():
     acc = accuracy_score(y_test, y_pred)
@@ -62,7 +87,7 @@ for name, y_pred in predictions.items():
     recall = recall_score(y_test, y_pred, pos_label="Attack", zero_division=0)
     f1 = f1_score(y_test, y_pred, pos_label="Attack", zero_division=0)
 
-    metrics_row.append({
+    metrics_rows.append({
         "model": name,
         "accuracy": acc,
         "precision_attack": precision,
@@ -81,7 +106,7 @@ for name, y_pred in predictions.items():
     confusion_display.ax_.set_title(f"{name} Confusion Matrix")
     plt.tight_layout()
 
-    figures_dir = Path(args.figures_dir)
+    figures_dir = args.figures_dir
     figures_dir.mkdir(parents=True, exist_ok=True)
 
     plt.savefig(
@@ -101,6 +126,6 @@ for name, y_pred in predictions.items():
 metrics_output = Path(args.metrics_output)
 metrics_output.parent.mkdir(parents=True, exist_ok=True)
 
-pd.DataFrame(metrics_row).to_csv(metrics_output, index=False)
+pd.DataFrame(metrics_rows).to_csv(metrics_output, index=False)
 
 print(f"Metrics saved to: {metrics_output}")
