@@ -1,8 +1,12 @@
 import argparse
 import pandas as pd
+import matplotlib.pyplot as plt
+from pathlib import Path
 
 from src.nsl_kdd.preprocessing import build_preprocessor
 from src.nsl_kdd.models import build_model_pipelines
+
+from sklearn.metrics import accuracy_score, precision_score, f1_score, recall_score, confusion_matrix, ConfusionMatrixDisplay
 
 parser = argparse.ArgumentParser()
 
@@ -35,4 +39,50 @@ print(y_test.shape)
 preprocessor = build_preprocessor(X_train)
 model_pipelines = build_model_pipelines(preprocessor)
 
-print(model_pipelines.keys())
+for name, pipeline in model_pipelines.items():
+    print(f"Training: {name}")
+
+    pipeline.fit(X_train, y_train)
+
+    print(f"Finished: {name}")
+
+predictions = {}
+
+for name, pipeline in model_pipelines.items():
+    predictions[name] = pipeline.predict(X_test)
+
+    print(f"{name} first predictions:")
+    print(predictions[name][:5])
+
+for name, y_pred in predictions.items():
+    acc = accuracy_score(y_test, y_pred)
+    precision = precision_score(y_test, y_pred, pos_label="Attack", zero_division=0)
+    recall = recall_score(y_test, y_pred, pos_label="Attack", zero_division=0)
+    f1 = f1_score(y_test, y_pred, pos_label="Attack", zero_division=0)
+    confusion_display = ConfusionMatrixDisplay.from_predictions(
+        y_test,
+        y_pred,
+        labels=["Normal", "Attack"],
+        cmap="Blues",
+        values_format="d"
+    )
+
+    confusion_display.ax_.set_title(f"{name} Confusion Matrix")
+    plt.tight_layout()
+
+    figures_dir = Path(args.figures_dir)
+    figures_dir.mkdir(parents=True, exist_ok=True)
+
+    plt.savefig(
+        figures_dir / f"{name}_confusion_matrix.png",
+        dpi=150,
+        bbox_inches="tight",
+    )
+
+    plt.close()
+
+    print(f"\n{name}")
+    print(f"Accuracy: {acc:.4f}")
+    print(f"Precision: {precision:.4f}")
+    print(f"Recall: {recall:.4f}")
+    print(f"F1-score: {f1:.4f}")
