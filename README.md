@@ -22,7 +22,6 @@ Projede NSL-KDD veri setinin train-test ayrımı kullanılmıştır.
 - Model özellikleri: 41 sütun
 - Hedef değişken: `target`
 
-Ham veri dosyaları Git’e eklenmez. Kaynak adresi, checksum değerleri ve train/test alan farkı [`data/raw/SOURCE.md`](data/raw/SOURCE.md) dosyasında açıklanmıştır.
 
 ## Veri Hazırlama
 
@@ -34,28 +33,6 @@ Ham veri dosyaları Git’e eklenmez. Kaynak adresi, checksum değerleri ve trai
 6. Kategorik sütunlar `OneHotEncoder` ile dönüştürülür.
 7. Dönüşümler `ColumnTransformer` ve `Pipeline` içinde tutulur.
 
-Preprocessing yalnızca eğitim verisi üzerinde fit edilir. Test verisine yalnızca eğitimden öğrenilen dönüşümler uygulanır.
-
-Üretilen `data/processed/*.csv` ve `data/postprocess/*.csv` dosyaları yerel çalışma dosyalarıdır ve Git’te tutulmaz.
-
-## Kullanılan Modeller
-
-### Random Forest
-
-Random Forest birden fazla karar ağacının sonuçlarını birleştiren ensemble sınıflandırma yöntemidir. Bu projedeki ayarlar:
-
-- `n_estimators=200`
-- `class_weight="balanced"`
-- `random_state=13`
-- `n_jobs=1`
-
-### KNN
-
-KNN, yeni bir kaydı en yakın komşularının sınıflarına göre sınıflandırır. Ölçeklenmiş özelliklerle çalışır. Bu projedeki ayarlar:
-
-- `n_neighbors=5`
-- `weights="distance"`
-- `n_jobs=1`
 
 ## Model Sonuçları
 
@@ -110,36 +87,7 @@ python -m scripts.train_and_evaluate \
   --figures-dir reports/figures
 ```
 
-## Proje Yapısı
 
-```text
-.
-├── data/
-│   ├── raw/SOURCE.md
-│   ├── processed/       # Git'e eklenmeyen CSV'ler
-│   └── postprocess/     # Git'e eklenmeyen hazırlanmış CSV'ler
-├── reports/
-│   ├── figures/
-│   ├── metrics.csv
-│   └── eda_summary.md
-├── scripts/
-│   ├── inspect_data.py
-│   ├── prepare_labels.py
-│   └── train_and_evaluate.py
-├── src/nsl_kdd/
-│   ├── models.py
-│   └── preprocessing.py
-├── requirements.txt
-└── README.md
-```
-
-## Sınırlılıklar
-
-- Çalışma NSL-KDD benchmark veri setindeki kayıtlarla sınırlıdır.
-- Model canlı ağ trafiğinden anlık paket almamaktadır.
-- Problem saldırı türlerini ayrı ayrı tahmin etmek yerine binary classification olarak ele alınmıştır.
-- NSL-KDD test dağılımı gerçek bir üretim ağının trafik dağılımıyla aynı olmayabilir.
-- Bu sonuçlar üretim ortamı için güvenlik garantisi olarak yorumlanmamalıdır.
 
 ## Kaynaklar
 
