@@ -22,7 +22,6 @@ Projede NSL-KDD veri setinin hazır train-test ayrımını kullandım.
 - Model özellikleri: 41 sütun
 - Hedef değişken: `target`
 
-Ham veri dosyaları Git’e eklenmez. Kaynak adresi, checksum değerleri ve train/test alan farkı [`data/raw/SOURCE.md`](data/raw/SOURCE.md) dosyasında açıklanmıştır.
 
 ## Veri Hazırlama
 
@@ -35,28 +34,6 @@ Veriyi kullanmadan önce izlediğim sıra şöyle oldu:
 5. Sayısal sütunları `StandardScaler` ile ölçeklendirdim.
 6. Kategorik sütunları `OneHotEncoder` ile sayısal forma dönüştürdüm.
 
-Bu işlemleri `ColumnTransformer` ve model `Pipeline`'ları içinde tuttum. Böylece eğitim ve test verisine aynı hazırlama adımları uygulanıyor. Preprocessing eğitim verisi üzerinde öğreniliyor; test verisi yalnızca bu öğrenilen dönüşümlerden geçiriliyor.
-
-Üretilen `data/processed/*.csv` ve `data/postprocess/*.csv` dosyaları yerel çalışma dosyalarıdır ve Git’te tutulmaz.
-
-## Kullanılan Modeller
-
-### Random Forest
-
-İlk olarak Random Forest'ı denedim. Veri setinde çok sayıda özellik bulunduğu için başlangıç modeli olarak uygun olacağını düşündüm. Birden fazla karar ağacının sonuçlarını birleştirmesi de tek bir ağaca göre daha dengeli bir tahmin sağlayabilir. Kullandığım ayarlar:
-
-- `n_estimators=200`
-- `class_weight="balanced"`
-- `random_state=13`
-- `n_jobs=1`
-
-### KNN
-
-Karşılaştırma için KNN kullandım. Random Forest'tan farklı bir çalışma mantığı olduğu için iki yaklaşımın sonuçlarını görmek istedim. KNN uzaklık hesabına dayandığından, bu modelden önce sayısal özellikleri ölçeklendirmek önemliydi. Kullandığım ayarlar:
-
-- `n_neighbors=5`
-- `weights="distance"`
-- `n_jobs=1`
 
 ## Model Sonuçları
 
@@ -111,34 +88,6 @@ python -m scripts.train_and_evaluate \
   --figures-dir reports/figures
 ```
 
-## Proje Yapısı
-
-```text
-.
-├── data/
-│   ├── raw/SOURCE.md
-│   ├── processed/       # Git'e eklenmeyen CSV'ler
-│   └── postprocess/     # Git'e eklenmeyen hazırlanmış CSV'ler
-├── reports/
-│   ├── figures/
-│   ├── metrics.csv
-│   └── eda_summary.md
-├── scripts/
-│   ├── inspect_data.py
-│   ├── prepare_labels.py
-│   └── train_and_evaluate.py
-├── src/nsl_kdd/
-│   ├── models.py
-│   └── preprocessing.py
-├── requirements.txt
-└── README.md
-```
-
-## Sınırlılıklar
-
-Bu çalışma NSL-KDD benchmark verisiyle yaptığım bir sınıflandırma denemesidir. Model canlı ağ trafiğini dinlemiyor ve anlık paket analizi yapmıyor. Ayrıca saldırı türlerini tek tek tahmin etmek yerine problemi `Normal` ve `Attack` olmak üzere iki sınıfa indirdim. NSL-KDD test dağılımı gerçek bir üretim ağını birebir temsil etmeyebileceği için bu sonuçları üretim ortamı için güvenlik garantisi olarak yorumlamamak gerekir.
-
 ## Kaynaklar
 
 - [NSL-KDD veri seti ve kaynak bilgileri](data/raw/SOURCE.md)
-- [scikit-learn dokümantasyonu](https://scikit-learn.org/stable/)
