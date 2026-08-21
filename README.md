@@ -92,4 +92,3 @@ python -m scripts.train_and_evaluate \
 ## Kaynaklar
 
 - [NSL-KDD veri seti ve kaynak bilgileri](data/raw/SOURCE.md)
-- [scikit-learn dokümantasyonu](https://scikit-learn.org/stable/)
