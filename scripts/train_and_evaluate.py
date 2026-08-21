@@ -1,8 +1,12 @@
 import argparse
 from pathlib import Path
 
-import matplotlib.pyplot as plt
+import matplotlib
 import pandas as pd
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
 
 from src.nsl_kdd.preprocessing import build_preprocessor
 from src.nsl_kdd.models import build_model_pipelines

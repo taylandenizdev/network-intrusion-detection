@@ -1,21 +1,21 @@
 # Network Intrusion Detection
 
-Bu projede NSL-KDD veri seti kullanılarak ağ bağlantı kayıtlarının `Normal` veya `Attack` olarak sınıflandırılması amaçlanmıştır. Random Forest ve KNN algoritmaları eğitilmiş ve aynı test verisi üzerindeki sonuçları karşılaştırılmıştır.
+Bu projede NSL-KDD veri setindeki ağ bağlantı kayıtlarını kullanarak bir bağlantının `Normal` mı yoksa `Attack` mı olduğunu tahmin etmeye çalıştım. Bunun için Random Forest ve KNN modellerini aynı test verisi üzerinde denedim ve sonuçlarını karşılaştırdım.
 
 > Bu proje canlı ağ trafiğini dinleyen bir sistem değildir. Hazırlanmış ağ bağlantı kayıtlarının özelliklerini inceleyerek her kaydın normal mi yoksa saldırı mı olduğunu tahmin eder.
 
 ## Proje Amacı
 
-Ağ saldırılarının makine öğrenmesi yöntemleriyle tespit edilmesi, siber güvenlik alanındaki önemli sınıflandırma problemlerinden biridir. Bu çalışmada her bağlantı kaydı iki sınıftan birine atanır:
+Bu projede cevaplamaya çalıştığım soru basitçe şu: Bir ağ bağlantısı normal mi, yoksa saldırı içeren bir bağlantı mı? Her kayıt iki sınıftan birine atanıyor:
 
 - `Normal`: normal ağ trafiği
 - `Attack`: saldırı içeren ağ trafiği
 
-Ana değerlendirme noktası, modelin gerçek saldırıları ne kadar yakalayabildiğini gösteren `Attack` recall değeridir. Accuracy, precision, F1-score ve confusion matrix sonuçları da destekleyici olarak raporlanmıştır.
+Accuracy değerine tek başına bakmak istemedim. Gerçek saldırıların ne kadarını yakalayabildiğini görmek için özellikle `Attack` recall değerini takip ettim; precision, F1-score ve confusion matrix sonuçlarını da birlikte değerlendirdim.
 
 ## Veri Seti
 
-Projede NSL-KDD veri setinin train-test ayrımı kullanılmıştır.
+Projede NSL-KDD veri setinin hazır train-test ayrımını kullandım.
 
 - Eğitim verisi: 125.973 kayıt
 - Test verisi: 22.544 kayıt
@@ -26,15 +26,16 @@ Ham veri dosyaları Git’e eklenmez. Kaynak adresi, checksum değerleri ve trai
 
 ## Veri Hazırlama
 
-1. Ham tab-delimited TXT dosyaları CSV formatına dönüştürülür.
-2. `normal` etiketi `Normal`, diğer saldırı etiketleri `Attack` olarak birleştirilir.
-3. `label` ve `target` sütunları model özelliklerinden ayrılır.
-4. `difficulty_level` model girdisi olarak kullanılmaz.
-5. Sayısal sütunlara `StandardScaler` uygulanır.
-6. Kategorik sütunlar `OneHotEncoder` ile dönüştürülür.
-7. Dönüşümler `ColumnTransformer` ve `Pipeline` içinde tutulur.
+Veriyi kullanmadan önce izlediğim sıra şöyle oldu:
 
-Preprocessing yalnızca eğitim verisi üzerinde fit edilir. Test verisine yalnızca eğitimden öğrenilen dönüşümler uygulanır.
+1. Ham tab-delimited TXT dosyalarını CSV formatına dönüştürdüm.
+2. `normal` etiketini `Normal`, normal dışındaki bütün etiketleri `Attack` yaptım.
+3. `label` ve `target` sütunlarını model özelliklerinden ayırdım.
+4. `difficulty_level` sütununu model girdisine dahil etmedim.
+5. Sayısal sütunları `StandardScaler` ile ölçeklendirdim.
+6. Kategorik sütunları `OneHotEncoder` ile sayısal forma dönüştürdüm.
+
+Bu işlemleri `ColumnTransformer` ve model `Pipeline`'ları içinde tuttum. Böylece eğitim ve test verisine aynı hazırlama adımları uygulanıyor. Preprocessing eğitim verisi üzerinde öğreniliyor; test verisi yalnızca bu öğrenilen dönüşümlerden geçiriliyor.
 
 Üretilen `data/processed/*.csv` ve `data/postprocess/*.csv` dosyaları yerel çalışma dosyalarıdır ve Git’te tutulmaz.
 
@@ -42,7 +43,7 @@ Preprocessing yalnızca eğitim verisi üzerinde fit edilir. Test verisine yaln�
 
 ### Random Forest
 
-Random Forest birden fazla karar ağacının sonuçlarını birleştiren ensemble sınıflandırma yöntemidir. Bu projedeki ayarlar:
+İlk olarak Random Forest'ı denedim. Veri setinde çok sayıda özellik bulunduğu için başlangıç modeli olarak uygun olacağını düşündüm. Birden fazla karar ağacının sonuçlarını birleştirmesi de tek bir ağaca göre daha dengeli bir tahmin sağlayabilir. Kullandığım ayarlar:
 
 - `n_estimators=200`
 - `class_weight="balanced"`
@@ -51,7 +52,7 @@ Random Forest birden fazla karar ağacının sonuçlarını birleştiren ensembl
 
 ### KNN
 
-KNN, yeni bir kaydı en yakın komşularının sınıflarına göre sınıflandırır. Ölçeklenmiş özelliklerle çalışır. Bu projedeki ayarlar:
+Karşılaştırma için KNN kullandım. Random Forest'tan farklı bir çalışma mantığı olduğu için iki yaklaşımın sonuçlarını görmek istedim. KNN uzaklık hesabına dayandığından, bu modelden önce sayısal özellikleri ölçeklendirmek önemliydi. Kullandığım ayarlar:
 
 - `n_neighbors=5`
 - `weights="distance"`
@@ -59,14 +60,14 @@ KNN, yeni bir kaydı en yakın komşularının sınıflarına göre sınıfland�
 
 ## Model Sonuçları
 
-Değerlendirme, modellerin eğitim sırasında görmediği NSL-KDD test verisi üzerinde yapılmıştır. `Attack` sınıfı pozitif sınıf olarak kabul edilmiştir.
+Değerlendirmeyi modellerin eğitim sırasında görmediği NSL-KDD test verisi üzerinde yaptım. `Attack` sınıfını pozitif sınıf olarak kabul ettim.
 
 | Model | Accuracy | Precision (Attack) | Recall (Attack) | F1-score (Attack) |
 |---|---:|---:|---:|---:|
 | Random Forest | 77,34% | 96,81% | 62,24% | 75,77% |
 | KNN | **78,11%** | **96,83%** | **63,62%** | **76,79%** |
 
-Mevcut ayarlarda KNN dört metrikte de Random Forest’tan daha yüksek sonuç vermiştir. Intrusion detection probleminde false negative, yani gerçek saldırının normal tahmin edilmesi, özellikle kritik bir hatadır.
+Bu ayarlarda KNN dört metrikte de Random Forest'tan biraz daha yüksek sonuç verdi. Aradaki fark çok büyük değil, ancak bu denemede KNN'i daha iyi model olarak gösteriyor. Yine de saldırı tespiti açısından false negative, yani gerçek saldırının normal tahmin edilmesi, özellikle dikkat edilmesi gereken hata türü. Bu yüzden sadece accuracy değerine bakarak karar vermek doğru olmaz.
 
 ## Confusion Matrix
 
@@ -135,11 +136,7 @@ python -m scripts.train_and_evaluate \
 
 ## Sınırlılıklar
 
-- Çalışma NSL-KDD benchmark veri setindeki kayıtlarla sınırlıdır.
-- Model canlı ağ trafiğinden anlık paket almamaktadır.
-- Problem saldırı türlerini ayrı ayrı tahmin etmek yerine binary classification olarak ele alınmıştır.
-- NSL-KDD test dağılımı gerçek bir üretim ağının trafik dağılımıyla aynı olmayabilir.
-- Bu sonuçlar üretim ortamı için güvenlik garantisi olarak yorumlanmamalıdır.
+Bu çalışma NSL-KDD benchmark verisiyle yaptığım bir sınıflandırma denemesidir. Model canlı ağ trafiğini dinlemiyor ve anlık paket analizi yapmıyor. Ayrıca saldırı türlerini tek tek tahmin etmek yerine problemi `Normal` ve `Attack` olmak üzere iki sınıfa indirdim. NSL-KDD test dağılımı gerçek bir üretim ağını birebir temsil etmeyebileceği için bu sonuçları üretim ortamı için güvenlik garantisi olarak yorumlamamak gerekir.
 
 ## Kaynaklar
 
